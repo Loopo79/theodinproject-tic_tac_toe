@@ -4,6 +4,15 @@
     box-sizing: border-box;
 }
 
+body {
+    height: 100vh;
+    display: grid;
+    /* grid: 1fr 20px  */
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+}
+
 #display-board {
     display: grid;
     grid: repeat(3, 110px) / repeat(3, 110px);
@@ -23,4 +32,27 @@
 .mark-button:focus-visible {
     background-color: rgb(220, 220, 220);
     outline: none;
+}
+
+#player-form fieldset {
+    padding: 8px;
+    margin-bottom: 8px;
+}
+
+#player-form div {
+    padding: 4px 8px;
+}
+
+#player-form input[type="text"] {
+    padding: 2px;
+}
+
+#player-form select {
+    padding: 2px;
+}
+
+#player-form button[type="submit"] {
+    display: block;
+    padding: 1px 16px;
+    margin: 0 auto;
 }
