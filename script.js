@@ -77,26 +77,30 @@ function createPlayer(name, mark) {
 function createGameBoard() {
     const board = Array.from({ length: R }, () => Array(C).fill(""));
 
-    function place(x, y, mark) {
-        if (board[x][y] == "") {
-            board[x][y] = mark;
+    function place(r, c, mark) {
+        if (board[r][c] === "") {
+            board[r][c] = mark;
             return true;
         }
         return false;
     }
 
-    function evaluate(x, y) {
-        if (board[x][0] == board[x][1] && board[x][1] == board[x][2])
+    function evaluate(r, c) {
+        if (board[r][0] === board[r][1] && board[r][1] === board[r][2])
             return true;
-        if (board[0][y] == board[1][y] && board[1][y] == board[2][y])
+        if (board[0][c] === board[1][c] && board[1][c] === board[2][c])
             return true;
 
-        if (x == y && board[0][0] == board[1][1] && board[1][1] == board[2][2])
+        if (
+            r === c &&
+            board[0][0] === board[1][1] &&
+            board[1][1] === board[2][2]
+        )
             return true;
         if (
-            x + y == 2 &&
-            board[0][2] == board[1][1] &&
-            board[1][1] == board[2][0]
+            r + c === 2 &&
+            board[0][2] === board[1][1] &&
+            board[1][1] === board[2][0]
         )
             return true;
         return false;
@@ -145,7 +149,7 @@ function createDisplayBoard(board) {
                     playRound(currentR, currentC),
                 );
                 c = c + 1;
-                if (c == C) {
+                if (c === C) {
                     c = 0;
                     r = (r + 1) % R;
                 }
@@ -161,16 +165,16 @@ function createGame(p1, p2, displayBoard) {
 
     let currentPlayer = p1;
 
-    function playRound(x, y) {
-        if (gameBoard.place(x, y, currentPlayer.mark)) {
-            displayBoard.place(x, y, currentPlayer.mark);
+    function playRound(r, c) {
+        if (gameBoard.place(r, c, currentPlayer.mark)) {
+            displayBoard.place(r, c, currentPlayer.mark);
 
-            if (gameBoard.evaluate(x, y)) {
+            if (gameBoard.evaluate(r, c)) {
                 console.log(currentPlayer.name);
                 return currentPlayer.name;
             }
         }
-        currentPlayer = currentPlayer == p1 ? p2 : p1;
+        currentPlayer = currentPlayer === p1 ? p2 : p1;
         return "";
     }
 
