@@ -1,0 +1,26 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+#display-board {
+    display: grid;
+    grid: repeat(3, 110px) / repeat(3, 110px);
+    gap: 5px;
+    background-color: black;
+    width: fit-content;
+}
+
+.mark-button {
+    background-color: white;
+    border: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.mark-button:focus-visible {
+    background-color: rgb(220, 220, 220);
+    outline: none;
+}
