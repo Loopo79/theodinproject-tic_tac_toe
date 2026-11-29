@@ -111,8 +111,8 @@ function createGameBoard() {
     }
 
     function isFull() {
-        for (row of board) {
-            for (mark of row) {
+        for (const row of board) {
+            for (const mark of row) {
                 if (mark === "") {
                     return false;
                 }
@@ -141,8 +141,8 @@ function createDisplayBoard(board) {
     function initListeners(playRound) {
         let r = 0;
         let c = 0;
-        for (row of getMarkButtons()) {
-            for (btn of row) {
+        for (const row of getMarkButtons()) {
+            for (const btn of row) {
                 let currentR = r;
                 let currentC = c;
                 btn.addEventListener("click", (e) =>
