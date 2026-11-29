@@ -20,5 +20,44 @@
             <button class="mark-button"></button>
         </div>
         <button id="clear-button">Clear Board</button>
+        <form action="" id="player-form">
+            <fieldset>
+                <legend>Player 1</legend>
+                <div>
+                    <label for="player-one-name">Name:</label>
+                    <input
+                        type="text"
+                        name="player-one-name"
+                        id="player-one-name"
+                    />
+                </div>
+                <div>
+                    <label for="player-one-mark">Mark:</label>
+                    <select name="player-one-mark" id="player-one-name">
+                        <option selected value="cross">Cross</option>
+                        <option value="circle">Circle</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset>
+                <legend>Player 2</legend>
+                <div>
+                    <label for="player-two-name">Name:</label>
+                    <input
+                        type="text"
+                        name="player-two-name"
+                        id="player-two-name"
+                    />
+                </div>
+                <div>
+                    <label for="player-two-mark">Mark:</label>
+                    <select name="player-two-mark" id="player-two-name">
+                        <option value="cross">Cross</option>
+                        <option selected value="circle">Circle</option>
+                    </select>
+                </div>
+            </fieldset>
+            <button type="submit">Set</button>
+        </form>
     </body>
 </html>
