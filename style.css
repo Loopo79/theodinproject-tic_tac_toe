@@ -38,6 +38,10 @@ body {
     outline: none;
 }
 
+#clear-button {
+    padding: 4px 0px;
+}
+
 #player-form fieldset {
     padding: 8px;
     margin-bottom: 8px;
