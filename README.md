@@ -9,6 +9,6 @@ This project helped me practice JS factory functions. The JS just uses factory f
 - Click on a book to mark it as read
 - Double click to remove it
 
-> Open this on desktop for the intended experience
+> Works on desktop as well as mobile
 
 Link: [Click here](https://loopo79.github.io/theodinproject-tic_tac_toe/)
