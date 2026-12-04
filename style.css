@@ -38,6 +38,13 @@ body {
     outline: none;
 }
 
+.mark-button:hover {
+    background-color: rgb(220, 220, 220);
+}
+.mark-button:focus:hover {
+    background-color: rgb(210, 210, 210);
+}
+
 #clear-button {
     padding: 4px 0px;
 }
