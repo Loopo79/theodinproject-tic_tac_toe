@@ -21,6 +21,10 @@ body {
     width: fit-content;
 }
 
+#display-board:has(.mark-button[disabled]) {
+    outline: 2px solid rgb(146, 99, 75);
+}
+
 .mark-button {
     background-color: white;
     border: none;

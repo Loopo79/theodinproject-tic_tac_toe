@@ -1,73 +1,39 @@
-const R = 3;
-const C = 3;
+const ROW_COUNT = 3;
+const COLUMN_COUNT = 3;
+
 const Mark = Object.freeze({ CROSS: "cross", CIRCLE: "circle" });
-
-function arrayToBoardArray(array) {
-    let board = [];
-
-    for (let i = 0; i < R; i++) {
-        board.push(array.slice(i * C, (i + 1) * C));
-    }
-
-    return board;
-}
-
-function getMarkButtons() {
-    return arrayToBoardArray([
-        ...document.querySelectorAll("#display-board .mark-button"),
-    ]);
-}
-
-function initListeners(clear) {
-    const clearButton = document.querySelector("#clear-button");
-
-    clearButton.addEventListener("click", clear);
-}
+const GameState = Object.freeze({
+    WON: "won",
+    DRAW: "draw",
+    CONTINUE: "continue",
+    FAILED: "failed",
+});
 
 function init() {
     const p1 = createPlayer("Player 1", Mark.CROSS);
     const p2 = createPlayer("Player 2", Mark.CIRCLE);
-    const displayBoard = createDisplayBoard(getMarkButtons());
 
-    const game = createGame(p1, p2, displayBoard);
+    const gameManager = createGameManager(p1, p2);
 
-    displayBoard.initListeners(game.playRound);
+    const displayBoard = createDisplayBoard(
+        gameManager,
+        "#display-board .mark-button",
+        "#clear-button",
+    );
 
-    initListeners(game.clear);
+    displayBoard.initListeners();
 
-    return game;
+    return displayBoard;
 }
 
-function createSVG(mark) {
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("width", 100);
-    svg.setAttribute("height", 100);
-    switch (mark) {
-        case Mark.CROSS:
-            const cross = document.createElementNS(
-                "http://www.w3.org/2000/svg",
-                "path",
-            );
-            cross.setAttribute("fill", "none");
-            cross.setAttribute("stroke-width", "8");
-            cross.setAttribute("stroke", "black");
-            cross.setAttribute("d", "M 15 15 L 85 85 M 85 15 L 15 85");
-            svg.appendChild(cross);
-            break;
-        case Mark.CIRCLE:
-            const circle = document.createElementNS(
-                "http://www.w3.org/2000/svg",
-                "circle",
-            );
-            circle.setAttribute("fill", "none");
-            circle.setAttribute("stroke-width", "8");
-            circle.setAttribute("stroke", "black");
-            circle.setAttribute("r", "40");
-            circle.setAttribute("cx", "50");
-            circle.setAttribute("cy", "50");
-            svg.appendChild(circle);
+function arrayToBoardArray(array) {
+    let board = [];
+
+    for (let i = 0; i < ROW_COUNT; i++) {
+        board.push(array.slice(i * COLUMN_COUNT, (i + 1) * COLUMN_COUNT));
     }
-    return svg;
+
+    return board;
 }
 
 function createPlayer(name, mark) {
@@ -75,7 +41,7 @@ function createPlayer(name, mark) {
 }
 
 function createGameBoard() {
-    const board = Array.from({ length: R }, () => Array(C).fill(""));
+    const board = arrayToBoardArray(Array(ROW_COUNT * COLUMN_COUNT).fill(""));
 
     function place(r, c, mark) {
         if (board[r][c] === "") {
@@ -85,6 +51,7 @@ function createGameBoard() {
         return false;
     }
 
+    // TODO add TODO
     function evaluate(r, c) {
         if (board[r][0] === board[r][1] && board[r][1] === board[r][2])
             return true;
@@ -124,65 +91,119 @@ function createGameBoard() {
     return { place, evaluate, clear, isFull };
 }
 
-function createDisplayBoard(board) {
+function createGameManager(p1, p2) {
+    const gameBoard = createGameBoard();
+
+    let currentPlayer = p1;
+
+    function playRound(r, c) {
+        const output = { gameState: GameState.FAILED, currentPlayer };
+
+        const isPlaced = gameBoard.place(r, c, currentPlayer.mark);
+
+        if (isPlaced) output.gameState = GameState.CONTINUE;
+
+        if (isPlaced && gameBoard.evaluate(r, c))
+            output.gameState = GameState.WON;
+
+        currentPlayer = currentPlayer === p1 ? p2 : p1;
+        console.log(output);
+        return output;
+    }
+
+    function clear() {
+        gameBoard.clear();
+    }
+
+    return { playRound, clear };
+}
+
+function createSVG(mark) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("width", 100);
+    svg.setAttribute("height", 100);
+    switch (mark) {
+        case Mark.CROSS:
+            const cross = document.createElementNS(
+                "http://www.w3.org/2000/svg",
+                "path",
+            );
+            cross.setAttribute("fill", "none");
+            cross.setAttribute("stroke-width", "8");
+            cross.setAttribute("stroke", "black");
+            cross.setAttribute("d", "M 15 15 L 85 85 M 85 15 L 15 85");
+            svg.appendChild(cross);
+            break;
+        case Mark.CIRCLE:
+            const circle = document.createElementNS(
+                "http://www.w3.org/2000/svg",
+                "circle",
+            );
+            circle.setAttribute("fill", "none");
+            circle.setAttribute("stroke-width", "8");
+            circle.setAttribute("stroke", "black");
+            circle.setAttribute("r", "40");
+            circle.setAttribute("cx", "50");
+            circle.setAttribute("cy", "50");
+            svg.appendChild(circle);
+    }
+    return svg;
+}
+
+function createDisplayBoard(gameManager, markButtonsQuery, clearButtonQuery) {
+    const markButtonBoard = arrayToBoardArray([
+        ...document.querySelectorAll(markButtonsQuery),
+    ]);
+
+    const clearButton = document.querySelector(clearButtonQuery);
+
     function place(r, c, mark) {
-        let parent = board[r][c];
+        let parent = markButtonBoard[r][c];
         parent.appendChild(createSVG(mark));
     }
 
     function clear() {
-        board.forEach((row) =>
+        markButtonBoard.forEach((row) =>
             row.forEach((parent) => {
                 while (parent.firstChild) parent.removeChild(parent.firstChild);
             }),
         );
     }
 
-    function initListeners(playRound) {
-        let r = 0;
-        let c = 0;
-        for (const row of getMarkButtons()) {
-            for (const btn of row) {
-                let currentR = r;
-                let currentC = c;
-                btn.addEventListener("click", (e) =>
-                    playRound(currentR, currentC),
-                );
-                c = c + 1;
-                if (c === C) {
-                    c = 0;
-                    r = (r + 1) % R;
-                }
-            }
+    function setDisabled(bool) {
+        markButtonBoard.forEach((row) =>
+            row.forEach((btn) => {
+                btn.disabled = bool;
+            }),
+        );
+    }
+
+    function onClick(r, c) {
+        const { gameState, currentPlayer } = gameManager.playRound(r, c);
+        console.log(gameState);
+        switch (gameState) {
+            case GameState.WON:
+                setDisabled(true);
+            case GameState.CONTINUE:
+                place(r, c, currentPlayer.mark);
         }
+    }
+
+    function initListeners() {
+        markButtonBoard.forEach((row, r) => {
+            row.forEach((btn, c) => {
+                btn.addEventListener("click", (e) => onClick(r, c));
+            });
+        });
+
+        clearButton.addEventListener("click", (e) => {
+            gameManager.clear();
+            clear();
+            setDisabled(false);
+        });
     }
 
     return { place, clear, initListeners };
-}
-
-function createGame(p1, p2, displayBoard) {
-    const gameBoard = createGameBoard();
-
-    let currentPlayer = p1;
-
-    function playRound(r, c) {
-        if (gameBoard.place(r, c, currentPlayer.mark)) {
-            displayBoard.place(r, c, currentPlayer.mark);
-
-            if (gameBoard.evaluate(r, c)) {
-                console.log(currentPlayer.name);
-                return currentPlayer.name;
-            }
-        }
-        currentPlayer = currentPlayer === p1 ? p2 : p1;
-        return "";
-    }
-
-    function clear() {
-        gameBoard.clear();
-        displayBoard.clear();
-    }
-    return { playRound, clear };
 }
 
 init();
