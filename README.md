@@ -12,3 +12,7 @@ This project helped me practice JS factory functions. This uses factory function
 > Works on desktop as well as mobile
 
 Link: [Click here](https://loopo79.github.io/theodinproject-tic_tac_toe/)
+
+Controls: 
+1. Use mouse
+2. TAB and Shift + TAB to focus on different elements
