@@ -103,6 +103,8 @@ function createGameManager(p1, p2) {
 
         if (isPlaced) output.gameState = GameState.CONTINUE;
 
+        if (isPlaced && gameBoard.isFull()) output.gameState = GameState.DRAW;
+
         if (isPlaced && gameBoard.evaluate(r, c))
             output.gameState = GameState.WON;
 
@@ -182,6 +184,7 @@ function createDisplayBoard(gameManager, markButtonsQuery, clearButtonQuery) {
         const { gameState, currentPlayer } = gameManager.playRound(r, c);
         console.log(gameState);
         switch (gameState) {
+            case GameState.DRAW:
             case GameState.WON:
                 setDisabled(true);
                 clearButton.focus({ focusVisible: true });
