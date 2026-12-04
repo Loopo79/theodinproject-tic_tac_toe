@@ -33,7 +33,7 @@ body {
     align-items: center;
 }
 
-.mark-button:focus-visible {
+.mark-button:focus {
     background-color: rgb(220, 220, 220);
     outline: none;
 }

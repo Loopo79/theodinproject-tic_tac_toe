@@ -187,7 +187,7 @@ function createDisplayBoard(gameManager, markButtonsQuery, clearButtonQuery) {
             case GameState.DRAW:
             case GameState.WON:
                 setDisabled(true);
-                clearButton.focus({ focusVisible: true });
+                clearButton.focus();
             case GameState.CONTINUE:
                 place(r, c, currentPlayer.mark);
         }
@@ -204,7 +204,7 @@ function createDisplayBoard(gameManager, markButtonsQuery, clearButtonQuery) {
             gameManager.clear();
             clear();
             setDisabled(false);
-            markButtonBoard[0][0].focus({ focusVisible: true });
+            markButtonBoard[0][0].focus();
         });
     }
 
