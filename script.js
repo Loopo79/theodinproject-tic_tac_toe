@@ -9,6 +9,8 @@ const GameState = Object.freeze({
     FAILED: "failed",
 });
 
+init();
+
 function init() {
     const p1 = createPlayer("Player 1", Mark.CROSS);
     const p2 = createPlayer("Player 2", Mark.CIRCLE);
@@ -231,5 +233,3 @@ function createDisplayManager(gameManager, markButtonsQuery, clearButtonQuery) {
 
     displayBoard.initListeners(onMarkButtonClick, onClearButtonClick);
 }
-
-init();
