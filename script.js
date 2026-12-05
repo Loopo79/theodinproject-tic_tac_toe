@@ -115,6 +115,7 @@ function createGameManager(p1, p2) {
 
     function clear() {
         gameBoard.clear();
+        currentPlayer = p1;
     }
 
     return { playRound, clear };
