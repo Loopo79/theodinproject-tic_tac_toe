@@ -15,15 +15,13 @@ function init() {
 
     const gameManager = createGameManager(p1, p2);
 
-    const displayBoard = createDisplayBoard(
+    const displayManager = createDisplayManager(
         gameManager,
         "#display-board .mark-button",
         "#clear-button",
     );
 
-    displayBoard.initListeners();
-
-    return displayBoard;
+    return displayManager;
 }
 
 function arrayToBoardArray(array) {
@@ -152,7 +150,7 @@ function createSVG(mark) {
     return svg;
 }
 
-function createDisplayBoard(gameManager, markButtonsQuery, clearButtonQuery) {
+function createDisplayBoard(markButtonsQuery, clearButtonQuery) {
     const markButtonBoard = arrayToBoardArray([
         ...document.querySelectorAll(markButtonsQuery),
     ]);
@@ -172,6 +170,14 @@ function createDisplayBoard(gameManager, markButtonsQuery, clearButtonQuery) {
         );
     }
 
+    function focusOnClearButton() {
+        clearButton.focus();
+    }
+
+    function focusOnMarkButton(r, c) {
+        markButtonBoard[r][c].focus();
+    }
+
     function setDisabled(bool) {
         markButtonBoard.forEach((row) =>
             row.forEach((btn) => {
@@ -180,35 +186,50 @@ function createDisplayBoard(gameManager, markButtonsQuery, clearButtonQuery) {
         );
     }
 
-    function onClick(r, c) {
+    function initListeners(onMarkButtonClick, onClearButtonClick) {
+        markButtonBoard.forEach((row, r) => {
+            row.forEach((btn, c) => {
+                btn.addEventListener("click", (e) => onMarkButtonClick(r, c));
+            });
+        });
+
+        clearButton.addEventListener("click", onClearButtonClick);
+    }
+
+    return {
+        place,
+        clear,
+        setDisabled,
+        focusOnClearButton,
+        focusOnMarkButton,
+        initListeners,
+    };
+}
+
+function createDisplayManager(gameManager, markButtonsQuery, clearButtonQuery) {
+    const displayBoard = createDisplayBoard(markButtonsQuery, clearButtonQuery);
+
+    function onMarkButtonClick(r, c) {
         const { gameState, currentPlayer } = gameManager.playRound(r, c);
         console.log(gameState);
         switch (gameState) {
             case GameState.DRAW:
             case GameState.WON:
-                setDisabled(true);
-                clearButton.focus();
+                displayBoard.setDisabled(true);
+                displayBoard.focusOnClearButton();
             case GameState.CONTINUE:
-                place(r, c, currentPlayer.mark);
+                displayBoard.place(r, c, currentPlayer.mark);
         }
     }
 
-    function initListeners() {
-        markButtonBoard.forEach((row, r) => {
-            row.forEach((btn, c) => {
-                btn.addEventListener("click", (e) => onClick(r, c));
-            });
-        });
-
-        clearButton.addEventListener("click", (e) => {
-            gameManager.clear();
-            clear();
-            setDisabled(false);
-            markButtonBoard[0][0].focus();
-        });
+    function onClearButtonClick() {
+        gameManager.clear();
+        displayBoard.clear();
+        displayBoard.setDisabled(false);
+        displayBoard.focusOnMarkButton(0, 0);
     }
 
-    return { place, clear, initListeners };
+    displayBoard.initListeners(onMarkButtonClick, onClearButtonClick);
 }
 
 init();
