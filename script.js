@@ -101,14 +101,15 @@ function createGameManager(p1, p2) {
 
         const isPlaced = gameBoard.place(r, c, currentPlayer.mark);
 
-        if (isPlaced) output.gameState = GameState.CONTINUE;
+        if (isPlaced) {
+            output.gameState = GameState.CONTINUE;
+            currentPlayer = currentPlayer === p1 ? p2 : p1;
 
-        if (isPlaced && gameBoard.isFull()) output.gameState = GameState.DRAW;
+            if (gameBoard.isFull()) output.gameState = GameState.DRAW;
 
-        if (isPlaced && gameBoard.evaluate(r, c))
-            output.gameState = GameState.WON;
+            if (gameBoard.evaluate(r, c)) output.gameState = GameState.WON;
+        }
 
-        currentPlayer = currentPlayer === p1 ? p2 : p1;
         console.log(output);
         return output;
     }
