@@ -6,15 +6,13 @@ This project helped me practice JS factory functions. This uses factory function
 
 ## Controls:
 
-- Click on a book to mark it as read
-- Double click to remove it
+
+- Use mouse 
+- (or)
+- TAB and Shift + TAB to focus on different elements
 
 > Works on desktop as well as mobile
 
 Link: [Click here](https://loopo79.github.io/theodinproject-tic_tac_toe/)
-
-Controls: 
-1. Use mouse
-2. TAB and Shift + TAB to focus on different elements
 
 > The form underneath the board currently does not do anything.
