@@ -22,6 +22,8 @@ const PlayerID = Object.freeze({
 
     const displayManager = createDisplayManager(
         gameManager,
+        "#player-one-display",
+        "#player-two-display",
         "#display-board .mark-button",
         "#clear-button",
         "#player-form",
@@ -302,6 +304,8 @@ function createDisplayBoard(markButtonsQuery, clearButtonQuery) {
 
 function createDisplayManager(
     gameManager,
+    playerOneNameDisplayQuery,
+    playerTwoNameDisplayQuery,
     markButtonsQuery,
     clearButtonQuery,
     formQuery,
@@ -341,6 +345,13 @@ function createDisplayManager(
     const playerTwoNameElement = document.querySelector(playerTwoNameQuery);
     const playerTwoMarkElement = document.querySelector(playerTwoMarkQuery);
 
+    function setDisplayName(playerOneName, playerTwoName) {
+        document.querySelector(playerOneNameDisplayQuery).innerText =
+            playerOneName;
+        document.querySelector(playerTwoNameDisplayQuery).innerText =
+            playerTwoName;
+    }
+
     formElement.addEventListener("submit", (e) => {
         e.preventDefault();
         const playerOneName = playerOneNameElement.value;
@@ -359,8 +370,9 @@ function createDisplayManager(
         const oldPlayer1 = gameManager.getPlayer(PlayerID.ONE);
         const oldPlayer2 = gameManager.getPlayer(PlayerID.TWO);
 
-        gameManager.setPlayerName(PlayerID.TWO, playerTwoName);
         gameManager.setPlayerName(PlayerID.ONE, playerOneName);
+        gameManager.setPlayerName(PlayerID.TWO, playerTwoName);
+        setDisplayName(playerOneName, playerTwoName);
 
         if (
             oldPlayer1.mark !== playerOneMark &&
