@@ -447,7 +447,5 @@ function createDisplayManager(
             );
             displayBoard.refreshDisplay();
         }
-        const p1 = gameManager.getPlayer(PlayerID.ONE);
-        const p2 = gameManager.getPlayer(PlayerID.TWO);
     });
 }
