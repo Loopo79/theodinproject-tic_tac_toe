@@ -418,13 +418,18 @@ function createDisplayManager(
         const playerTwoName = playerTwoNameElement.value;
         const playerTwoMark = playerTwoMarkElement.value;
 
-        if (
-            playerOneName === playerTwoName ||
-            playerOneMark === playerTwoMark ||
-            !isValidMark(playerOneMark) ||
-            !isValidMark(playerTwoMark)
-        )
+        if (playerOneName === playerTwoName) {
+            alert("Player names can't be equal");
             return;
+        }
+        if (playerOneMark === playerTwoMark) {
+            alert("Player marks can't be equal");
+            return;
+        }
+        if (!isValidMark(playerOneMark) || !isValidMark(playerTwoMark)) {
+            alert("Error: Invalid mark received!");
+            return;
+        }
 
         const oldPlayer1 = gameManager.getPlayer(PlayerID.ONE);
         const oldPlayer2 = gameManager.getPlayer(PlayerID.TWO);
