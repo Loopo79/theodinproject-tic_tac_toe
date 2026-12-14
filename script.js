@@ -27,7 +27,7 @@ const PlayerID = Object.freeze({
     );
 
     return displayManager;
-}
+})();
 
 function arrayToBoardArray(array) {
     let board = [];
