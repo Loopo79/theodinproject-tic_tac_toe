@@ -14,5 +14,3 @@ This project helped me practice JS factory functions. This uses factory function
 > Works on desktop as well as mobile
 
 Link: [Click here](https://loopo79.github.io/theodinproject-tic_tac_toe/)
-
-> The form underneath the board currently does not do anything.
