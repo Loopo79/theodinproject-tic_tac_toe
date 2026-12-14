@@ -8,12 +8,15 @@ const GameState = Object.freeze({
     CONTINUE: "continue",
     FAILED: "failed",
 });
+// Used for internal representation and also as a default name
+const PlayerID = Object.freeze({
+    ONE: "Player 1",
+    TWO: "Player 2",
+});
 
-init();
-
-function init() {
-    const p1 = createPlayer("Player 1", Mark.CROSS);
-    const p2 = createPlayer("Player 2", Mark.CIRCLE);
+(function init() {
+    const p1 = createPlayer(PlayerID.ONE, Mark.CROSS);
+    const p2 = createPlayer(PlayerID.TWO, Mark.CIRCLE);
 
     const gameManager = createGameManager(p1, p2);
 
@@ -37,15 +40,22 @@ function arrayToBoardArray(array) {
 }
 
 function createPlayer(name, mark) {
-    return { name, mark };
+    const id = name;
+    return {
+        name,
+        mark,
+        get id() {
+            return id;
+        },
+    };
 }
 
 function createGameBoard() {
     const board = arrayToBoardArray(Array(ROW_COUNT * COLUMN_COUNT).fill(""));
 
-    function place(r, c, mark) {
+    function place(r, c, id) {
         if (board[r][c] === "") {
-            board[r][c] = mark;
+            board[r][c] = id;
             return true;
         }
         return false;
@@ -99,7 +109,7 @@ function createGameManager(p1, p2) {
     function playRound(r, c) {
         const output = { gameState: GameState.FAILED, currentPlayer };
 
-        const isPlaced = gameBoard.place(r, c, currentPlayer.mark);
+        const isPlaced = gameBoard.place(r, c, currentPlayer.id);
 
         if (isPlaced) {
             output.gameState = GameState.CONTINUE;
