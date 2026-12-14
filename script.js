@@ -165,15 +165,28 @@ function createSVG(mark) {
 }
 
 function createDisplayBoard(markButtonsQuery, clearButtonQuery) {
+    const markBoard = arrayToBoardArray(
+        Array(ROW_COUNT * COLUMN_COUNT).fill(""),
+    );
+
     const markButtonBoard = arrayToBoardArray([
         ...document.querySelectorAll(markButtonsQuery),
     ]);
-
     const clearButton = document.querySelector(clearButtonQuery);
 
     function place(r, c, mark) {
-        let parent = markButtonBoard[r][c];
-        parent.appendChild(createSVG(mark));
+        markBoard[r][c] = mark;
+    }
+
+    function refreshDisplay() {
+        clear();
+        for (let r = 0; r < ROW_COUNT; r++) {
+            for (let c = 0; c < ROW_COUNT; c++) {
+                const mark = markBoard[r][c];
+                if (mark != "")
+                    markButtonBoard[r][c].appendChild(createSVG(mark));
+            }
+        }
     }
 
     function clear() {
@@ -212,6 +225,7 @@ function createDisplayBoard(markButtonsQuery, clearButtonQuery) {
 
     return {
         place,
+        refreshDisplay,
         clear,
         setDisabled,
         focusOnClearButton,
@@ -233,6 +247,7 @@ function createDisplayManager(gameManager, markButtonsQuery, clearButtonQuery) {
                 displayBoard.focusOnClearButton();
             case GameState.CONTINUE:
                 displayBoard.place(r, c, currentPlayer.mark);
+                displayBoard.refreshDisplay();
         }
     }
 
