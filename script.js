@@ -24,10 +24,19 @@ const PlayerID = Object.freeze({
         gameManager,
         "#display-board .mark-button",
         "#clear-button",
+        "#player-form",
+        "#player-one-name",
+        "#player-one-mark",
+        "#player-two-name",
+        "#player-two-mark",
     );
 
     return displayManager;
 })();
+
+function isValidMark(mark) {
+    return Object.values(Mark).includes(mark);
+}
 
 function arrayToBoardArray(array) {
     let board = [];
@@ -129,7 +138,40 @@ function createGameManager(p1, p2) {
         currentPlayer = p1;
     }
 
-    return { playRound, clear };
+    function getPlayer(pid) {
+        switch (pid) {
+            case p1.id:
+                return Object.freeze({ ...p1 });
+            case p2.id:
+                return Object.freeze({ ...p2 });
+        }
+    }
+
+    function setPlayerName(pid, name) {
+        switch (pid) {
+            case p1.id:
+                p1.name = name;
+                break;
+            case p2.id:
+                p2.name = name;
+                break;
+        }
+    }
+
+    function setPlayerMark(pid, mark) {
+        if (!isValidMark(mark)) return;
+
+        switch (pid) {
+            case p1.id:
+                p1.mark = mark;
+                break;
+            case p2.id:
+                p2.mark = mark;
+                break;
+        }
+    }
+
+    return { playRound, clear, getPlayer, setPlayerName, setPlayerMark };
 }
 
 function createSVG(mark) {
@@ -197,6 +239,16 @@ function createDisplayBoard(markButtonsQuery, clearButtonQuery) {
         );
     }
 
+    function changeMarks(old_mark1, new_mark1, old_mark2, new_mark2) {
+        for (let r = 0; r < ROW_COUNT; r++) {
+            for (let c = 0; c < ROW_COUNT; c++) {
+                const mark = markBoard[r][c];
+                if (mark === old_mark1) markBoard[r][c] = new_mark1;
+                if (mark === old_mark2) markBoard[r][c] = new_mark2;
+            }
+        }
+    }
+
     function focusOnClearButton() {
         clearButton.focus();
     }
@@ -227,6 +279,7 @@ function createDisplayBoard(markButtonsQuery, clearButtonQuery) {
         place,
         refreshDisplay,
         clear,
+        changeMarks,
         setDisabled,
         focusOnClearButton,
         focusOnMarkButton,
@@ -234,7 +287,16 @@ function createDisplayBoard(markButtonsQuery, clearButtonQuery) {
     };
 }
 
-function createDisplayManager(gameManager, markButtonsQuery, clearButtonQuery) {
+function createDisplayManager(
+    gameManager,
+    markButtonsQuery,
+    clearButtonQuery,
+    formQuery,
+    playerOneNameQuery,
+    playerOneMarkQuery,
+    playerTwoNameQuery,
+    playerTwoMarkQuery,
+) {
     const displayBoard = createDisplayBoard(markButtonsQuery, clearButtonQuery);
 
     function onMarkButtonClick(r, c) {
@@ -259,4 +321,49 @@ function createDisplayManager(gameManager, markButtonsQuery, clearButtonQuery) {
     }
 
     displayBoard.initListeners(onMarkButtonClick, onClearButtonClick);
+
+    const formElement = document.querySelector(formQuery);
+    const playerOneNameElement = document.querySelector(playerOneNameQuery);
+    const playerOneMarkElement = document.querySelector(playerOneMarkQuery);
+    const playerTwoNameElement = document.querySelector(playerTwoNameQuery);
+    const playerTwoMarkElement = document.querySelector(playerTwoMarkQuery);
+
+    formElement.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const playerOneName = playerOneNameElement.value;
+        const playerOneMark = playerOneMarkElement.value;
+        const playerTwoName = playerTwoNameElement.value;
+        const playerTwoMark = playerTwoMarkElement.value;
+
+        if (
+            playerOneName === playerTwoName ||
+            playerOneMark === playerTwoMark ||
+            !isValidMark(playerOneMark) ||
+            !isValidMark(playerTwoMark)
+        )
+            return;
+
+        const oldPlayer1 = gameManager.getPlayer(PlayerID.ONE);
+        const oldPlayer2 = gameManager.getPlayer(PlayerID.TWO);
+
+        gameManager.setPlayerName(PlayerID.TWO, playerTwoName);
+        gameManager.setPlayerName(PlayerID.ONE, playerOneName);
+
+        if (
+            oldPlayer1.mark !== playerOneMark &&
+            oldPlayer2.mark !== playerTwoMark
+        ) {
+            gameManager.setPlayerMark(PlayerID.ONE, playerOneMark);
+            gameManager.setPlayerMark(PlayerID.TWO, playerTwoMark);
+            displayBoard.changeMarks(
+                oldPlayer1.mark,
+                playerOneMark,
+                oldPlayer2.mark,
+                playerTwoMark,
+            );
+            displayBoard.refreshDisplay();
+        }
+        const p1 = gameManager.getPlayer(PlayerID.ONE);
+        const p2 = gameManager.getPlayer(PlayerID.TWO);
+    });
 }
