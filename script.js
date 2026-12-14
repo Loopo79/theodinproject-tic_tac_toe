@@ -32,6 +32,9 @@ const PlayerID = Object.freeze({
         "#player-two-display",
         "#display-board .mark-button",
         "#clear-button",
+        "#winner-display-modal",
+        "#winner-message-display",
+        "#winner-name-display",
         "#player-form",
         "#player-one-name",
         "#player-one-mark",
@@ -367,6 +370,9 @@ function createDisplayManager(
     playerTwoNameDisplayQuery,
     markButtonsQuery,
     clearButtonQuery,
+    winnerModalQuery,
+    winnerMessageDisplayQuery,
+    winnerNameDisplayQuery,
     formQuery,
     playerOneNameQuery,
     playerOneMarkQuery,
@@ -375,14 +381,27 @@ function createDisplayManager(
 ) {
     const displayBoard = createDisplayBoard(markButtonsQuery, clearButtonQuery);
 
+    const winnerModal = document.querySelector(winnerModalQuery);
+    const winnerMessageDisplay = document.querySelector(
+        winnerMessageDisplayQuery,
+    );
+    const winnerNameDisplay = document.querySelector(winnerNameDisplayQuery);
+
     function onMarkButtonClick(r, c) {
         const { gameState, currentPlayer } = gameManager.playRound(r, c);
         console.log(gameState);
         switch (gameState) {
             case GameState.DRAW:
+                winnerMessageDisplay.innerText = "It was a Draw...";
+                winnerNameDisplay.innerText = "No one won";
+
             case GameState.WON:
+                winnerMessageDisplay.innerText = "Congrats! The winner is";
+                winnerNameDisplay.innerText = currentPlayer.name;
                 displayBoard.setDisabled(true);
                 displayBoard.focusOnClearButton();
+                winnerModal.showModal();
+
             case GameState.CONTINUE:
                 displayBoard.place(r, c, currentPlayer.mark);
                 displayBoard.refreshDisplay();

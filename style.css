@@ -81,3 +81,10 @@ body {
     padding: 1px 16px;
     margin: 0 auto;
 }
+
+#winner-display-modal {
+    margin: revert;
+    padding: 32px;
+    border-radius: 10px;
+    text-align: center;
+}
