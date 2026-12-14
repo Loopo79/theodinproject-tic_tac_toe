@@ -13,6 +13,15 @@ body {
     gap: 20px;
 }
 
+#information-display {
+    align-self: end;
+    text-align: center;
+}
+
+#information-display > h2 {
+    display: inline;
+}
+
 #display-board {
     display: grid;
     grid: repeat(3, 110px) / repeat(3, 110px);
