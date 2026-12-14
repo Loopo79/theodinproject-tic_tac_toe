@@ -221,7 +221,7 @@ function createDisplayBoard(markButtonsQuery, clearButtonQuery) {
     }
 
     function refreshDisplay() {
-        clear();
+        clearDisplay();
         for (let r = 0; r < ROW_COUNT; r++) {
             for (let c = 0; c < ROW_COUNT; c++) {
                 const mark = markBoard[r][c];
@@ -231,12 +231,25 @@ function createDisplayBoard(markButtonsQuery, clearButtonQuery) {
         }
     }
 
-    function clear() {
+    function clearDisplay() {
         markButtonBoard.forEach((row) =>
             row.forEach((parent) => {
                 while (parent.firstChild) parent.removeChild(parent.firstChild);
             }),
         );
+    }
+
+    function clearBoard() {
+        for (let r = 0; r < ROW_COUNT; r++) {
+            for (let c = 0; c < ROW_COUNT; c++) {
+                markBoard[r][c] = "";
+            }
+        }
+    }
+
+    function clear() {
+        clearBoard();
+        clearDisplay();
     }
 
     function changeMarks(old_mark1, new_mark1, old_mark2, new_mark2) {
