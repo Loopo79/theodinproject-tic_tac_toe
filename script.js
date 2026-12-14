@@ -375,7 +375,7 @@ function createDisplayManager(
         setDisplayName(playerOneName, playerTwoName);
 
         if (
-            oldPlayer1.mark !== playerOneMark &&
+            oldPlayer1.mark !== playerOneMark ||
             oldPlayer2.mark !== playerTwoMark
         ) {
             gameManager.setPlayerMark(PlayerID.ONE, playerOneMark);
