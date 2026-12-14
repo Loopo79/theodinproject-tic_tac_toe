@@ -1,7 +1,13 @@
 const ROW_COUNT = 3;
 const COLUMN_COUNT = 3;
 
-const Mark = Object.freeze({ CROSS: "cross", CIRCLE: "circle" });
+const Mark = Object.freeze({
+    CROSS: "cross",
+    CROSSED_CIRCLE: "crossed_circle",
+    CIRCLE: "circle",
+    FULL_CIRCLE: "full_circle",
+    SQUARE: "square",
+});
 const GameState = Object.freeze({
     WON: "won",
     DRAW: "draw",
@@ -192,6 +198,34 @@ function createSVG(mark) {
             cross.setAttribute("d", "M 15 15 L 85 85 M 85 15 L 15 85");
             svg.appendChild(cross);
             break;
+
+        case Mark.CROSSED_CIRCLE:
+            const crossed_circle_cross = document.createElementNS(
+                "http://www.w3.org/2000/svg",
+                "path",
+            );
+            crossed_circle_cross.setAttribute("fill", "none");
+            crossed_circle_cross.setAttribute("stroke-width", "8");
+            crossed_circle_cross.setAttribute("stroke", "black");
+            crossed_circle_cross.setAttribute(
+                "d",
+                "M 20 20 L 80 80 M 80 20 L 20 80",
+            );
+            svg.appendChild(crossed_circle_cross);
+
+            const crossed_circle_circle = document.createElementNS(
+                "http://www.w3.org/2000/svg",
+                "circle",
+            );
+            crossed_circle_circle.setAttribute("fill", "none");
+            crossed_circle_circle.setAttribute("stroke-width", "8");
+            crossed_circle_circle.setAttribute("stroke", "black");
+            crossed_circle_circle.setAttribute("r", "40");
+            crossed_circle_circle.setAttribute("cx", "50");
+            crossed_circle_circle.setAttribute("cy", "50");
+            svg.appendChild(crossed_circle_circle);
+            break;
+
         case Mark.CIRCLE:
             const circle = document.createElementNS(
                 "http://www.w3.org/2000/svg",
@@ -204,6 +238,31 @@ function createSVG(mark) {
             circle.setAttribute("cx", "50");
             circle.setAttribute("cy", "50");
             svg.appendChild(circle);
+            break;
+
+        case Mark.FULL_CIRCLE:
+            const full_circle = document.createElementNS(
+                "http://www.w3.org/2000/svg",
+                "circle",
+            );
+            full_circle.setAttribute("fill", "black");
+            full_circle.setAttribute("r", "40");
+            full_circle.setAttribute("cx", "50");
+            full_circle.setAttribute("cy", "50");
+            svg.appendChild(full_circle);
+            break;
+
+        case Mark.SQUARE:
+            const square = document.createElementNS(
+                "http://www.w3.org/2000/svg",
+                "path",
+            );
+            square.setAttribute("fill", "none");
+            square.setAttribute("stroke-width", "8");
+            square.setAttribute("stroke", "black");
+            square.setAttribute("d", "M 15 15 L 85 15 L 85 85 L 15 85 L 15 15");
+            svg.appendChild(square);
+            break;
     }
     return svg;
 }
