@@ -392,9 +392,6 @@ function createDisplayManager(
         console.log(gameState);
         switch (gameState) {
             case GameState.DRAW:
-                winnerMessageDisplay.innerText = "It was a Draw...";
-                winnerNameDisplay.innerText = "No one won";
-
             case GameState.WON:
                 winnerMessageDisplay.innerText = "Congrats! The winner is";
                 winnerNameDisplay.innerText = currentPlayer.name;
