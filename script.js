@@ -14,15 +14,10 @@ const GameState = Object.freeze({
     CONTINUE: "continue",
     FAILED: "failed",
 });
-// Used for internal representation and also as a default name
-const PlayerID = Object.freeze({
-    ONE: "Player 1",
-    TWO: "Player 2",
-});
 
 (function init() {
-    const p1 = createPlayer(PlayerID.ONE, Mark.CROSS);
-    const p2 = createPlayer(PlayerID.TWO, Mark.CIRCLE);
+    const p1 = createPlayer("Player 1", Mark.CROSS);
+    const p2 = createPlayer("Player 2", Mark.CIRCLE);
 
     const gameManager = createGameManager(p1, p2);
 
@@ -121,6 +116,7 @@ function createGameBoard() {
     return { place, evaluate, clear, isFull };
 }
 
+// The GameManager doesn't care about player details other than id
 function createGameManager(p1, p2) {
     const gameBoard = createGameBoard();
 
@@ -149,40 +145,7 @@ function createGameManager(p1, p2) {
         currentPlayer = p1;
     }
 
-    function getPlayer(pid) {
-        switch (pid) {
-            case p1.id:
-                return Object.freeze({ ...p1 });
-            case p2.id:
-                return Object.freeze({ ...p2 });
-        }
-    }
-
-    function setPlayerName(pid, name) {
-        switch (pid) {
-            case p1.id:
-                p1.name = name;
-                break;
-            case p2.id:
-                p2.name = name;
-                break;
-        }
-    }
-
-    function setPlayerMark(pid, mark) {
-        if (!isValidMark(mark)) return;
-
-        switch (pid) {
-            case p1.id:
-                p1.mark = mark;
-                break;
-            case p2.id:
-                p2.mark = mark;
-                break;
-        }
-    }
-
-    return { playRound, clear, getPlayer, setPlayerName, setPlayerMark };
+    return { playRound, clear, p1, p2 };
 }
 
 function createSVG(mark) {
@@ -447,26 +410,23 @@ function createDisplayManager(
             return;
         }
 
-        const oldPlayer1 = gameManager.getPlayer(PlayerID.ONE);
-        const oldPlayer2 = gameManager.getPlayer(PlayerID.TWO);
-
-        gameManager.setPlayerName(PlayerID.ONE, playerOneName);
-        gameManager.setPlayerName(PlayerID.TWO, playerTwoName);
+        gameManager.p1.name = playerOneName;
+        gameManager.p2.name = playerTwoName;
         setDisplayName(playerOneName, playerTwoName);
 
         if (
-            oldPlayer1.mark !== playerOneMark ||
-            oldPlayer2.mark !== playerTwoMark
+            gameManager.p1 !== playerOneMark ||
+            gameManager.p2 !== playerTwoMark
         ) {
-            gameManager.setPlayerMark(PlayerID.ONE, playerOneMark);
-            gameManager.setPlayerMark(PlayerID.TWO, playerTwoMark);
             displayBoard.changeMarks(
-                oldPlayer1.mark,
+                gameManager.p1.mark,
                 playerOneMark,
-                oldPlayer2.mark,
+                gameManager.p2.mark,
                 playerTwoMark,
             );
             displayBoard.refreshDisplay();
+            gameManager.p1.mark = playerOneMark;
+            gameManager.p2.mark = playerTwoMark;
         }
     });
 }
