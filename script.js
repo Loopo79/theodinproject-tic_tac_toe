@@ -33,12 +33,25 @@ const GameState = Object.freeze({
         "#player-form",
         "#player-one-name",
         "#player-one-mark",
+        "#player-one-color",
         "#player-two-name",
         "#player-two-mark",
+        "#player-two-color",
     );
 
     return displayManager;
 })();
+
+function createPlayer(name, mark, color = "black") {
+    const id = name;
+    return {
+        name,
+        coloredMark: { mark, color },
+        get id() {
+            return id;
+        },
+    };
+}
 
 function isValidMark(mark) {
     return Object.values(Mark).includes(mark);
@@ -52,17 +65,6 @@ function arrayToBoardArray(array) {
     }
 
     return board;
-}
-
-function createPlayer(name, mark) {
-    const id = name;
-    return {
-        name,
-        mark,
-        get id() {
-            return id;
-        },
-    };
 }
 
 function createGameBoard() {
@@ -102,6 +104,7 @@ function createGameBoard() {
         board.forEach((row) => row.fill(""));
     }
 
+    //TODO: give proper var names
     function isFull() {
         for (const row of board) {
             for (const mark of row) {
@@ -148,11 +151,13 @@ function createGameManager(p1, p2) {
     return { playRound, clear, p1, p2 };
 }
 
-function createSVG(mark) {
+function createSVG(coloredMark) {
+    if (!coloredMark.color) coloredMark.color = "black";
+
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("width", 100);
     svg.setAttribute("height", 100);
-    switch (mark) {
+    switch (coloredMark.mark) {
         case Mark.CROSS:
             const cross = document.createElementNS(
                 "http://www.w3.org/2000/svg",
@@ -160,7 +165,7 @@ function createSVG(mark) {
             );
             cross.setAttribute("fill", "none");
             cross.setAttribute("stroke-width", "8");
-            cross.setAttribute("stroke", "black");
+            cross.setAttribute("stroke", coloredMark.color);
             cross.setAttribute("d", "M 15 15 L 85 85 M 85 15 L 15 85");
             svg.appendChild(cross);
             break;
@@ -172,7 +177,7 @@ function createSVG(mark) {
             );
             crossed_circle_cross.setAttribute("fill", "none");
             crossed_circle_cross.setAttribute("stroke-width", "8");
-            crossed_circle_cross.setAttribute("stroke", "black");
+            crossed_circle_cross.setAttribute("stroke", coloredMark.color);
             crossed_circle_cross.setAttribute(
                 "d",
                 "M 20 20 L 80 80 M 80 20 L 20 80",
@@ -185,7 +190,7 @@ function createSVG(mark) {
             );
             crossed_circle_circle.setAttribute("fill", "none");
             crossed_circle_circle.setAttribute("stroke-width", "8");
-            crossed_circle_circle.setAttribute("stroke", "black");
+            crossed_circle_circle.setAttribute("stroke", coloredMark.color);
             crossed_circle_circle.setAttribute("r", "40");
             crossed_circle_circle.setAttribute("cx", "50");
             crossed_circle_circle.setAttribute("cy", "50");
@@ -199,7 +204,7 @@ function createSVG(mark) {
             );
             circle.setAttribute("fill", "none");
             circle.setAttribute("stroke-width", "8");
-            circle.setAttribute("stroke", "black");
+            circle.setAttribute("stroke", coloredMark.color);
             circle.setAttribute("r", "40");
             circle.setAttribute("cx", "50");
             circle.setAttribute("cy", "50");
@@ -211,7 +216,7 @@ function createSVG(mark) {
                 "http://www.w3.org/2000/svg",
                 "circle",
             );
-            full_circle.setAttribute("fill", "black");
+            full_circle.setAttribute("fill", coloredMark.color);
             full_circle.setAttribute("r", "40");
             full_circle.setAttribute("cx", "50");
             full_circle.setAttribute("cy", "50");
@@ -225,7 +230,7 @@ function createSVG(mark) {
             );
             square.setAttribute("fill", "none");
             square.setAttribute("stroke-width", "8");
-            square.setAttribute("stroke", "black");
+            square.setAttribute("stroke", coloredMark.color);
             square.setAttribute("d", "M 15 15 L 85 15 L 85 85 L 15 85 L 15 15");
             svg.appendChild(square);
             break;
@@ -234,7 +239,7 @@ function createSVG(mark) {
 }
 
 function createDisplayBoard(markButtonsQuery, clearButtonQuery) {
-    const markBoard = arrayToBoardArray(
+    const coloredMarkBoard = arrayToBoardArray(
         Array(ROW_COUNT * COLUMN_COUNT).fill(""),
     );
 
@@ -243,17 +248,17 @@ function createDisplayBoard(markButtonsQuery, clearButtonQuery) {
     ]);
     const clearButton = document.querySelector(clearButtonQuery);
 
-    function place(r, c, mark) {
-        markBoard[r][c] = mark;
+    function place(r, c, coloredMark) {
+        coloredMarkBoard[r][c] = coloredMark;
     }
 
     function refreshDisplay() {
         clearDisplay();
         for (let r = 0; r < ROW_COUNT; r++) {
             for (let c = 0; c < ROW_COUNT; c++) {
-                const mark = markBoard[r][c];
-                if (mark != "")
-                    markButtonBoard[r][c].appendChild(createSVG(mark));
+                const coloredMark = coloredMarkBoard[r][c];
+                if (coloredMark)
+                    markButtonBoard[r][c].appendChild(createSVG(coloredMark));
             }
         }
     }
@@ -269,7 +274,7 @@ function createDisplayBoard(markButtonsQuery, clearButtonQuery) {
     function clearBoard() {
         for (let r = 0; r < ROW_COUNT; r++) {
             for (let c = 0; c < ROW_COUNT; c++) {
-                markBoard[r][c] = "";
+                coloredMarkBoard[r][c] = "";
             }
         }
     }
@@ -279,12 +284,19 @@ function createDisplayBoard(markButtonsQuery, clearButtonQuery) {
         clearDisplay();
     }
 
-    function changeMarks(old_mark1, new_mark1, old_mark2, new_mark2) {
+    function changeColoredMarks(
+        oldColoredMark1,
+        newColoredMark1,
+        oldColoredMark2,
+        newColoredMark2,
+    ) {
         for (let r = 0; r < ROW_COUNT; r++) {
             for (let c = 0; c < ROW_COUNT; c++) {
-                const mark = markBoard[r][c];
-                if (mark === old_mark1) markBoard[r][c] = new_mark1;
-                if (mark === old_mark2) markBoard[r][c] = new_mark2;
+                const mark = coloredMarkBoard[r][c];
+                if (mark === oldColoredMark1)
+                    coloredMarkBoard[r][c] = newColoredMark1;
+                if (mark === oldColoredMark2)
+                    coloredMarkBoard[r][c] = newColoredMark2;
             }
         }
     }
@@ -319,7 +331,7 @@ function createDisplayBoard(markButtonsQuery, clearButtonQuery) {
         place,
         refreshDisplay,
         clear,
-        changeMarks,
+        changeColoredMarks,
         setDisabled,
         focusOnClearButton,
         focusOnMarkButton,
@@ -339,8 +351,10 @@ function createDisplayManager(
     formQuery,
     playerOneNameQuery,
     playerOneMarkQuery,
+    playerOneColorQuery,
     playerTwoNameQuery,
     playerTwoMarkQuery,
+    playerTwoColorQuery,
 ) {
     const displayBoard = createDisplayBoard(markButtonsQuery, clearButtonQuery);
 
@@ -363,7 +377,7 @@ function createDisplayManager(
                 winnerModal.showModal();
 
             case GameState.CONTINUE:
-                displayBoard.place(r, c, currentPlayer.mark);
+                displayBoard.place(r, c, currentPlayer.coloredMark);
                 displayBoard.refreshDisplay();
         }
     }
@@ -380,8 +394,10 @@ function createDisplayManager(
     const formElement = document.querySelector(formQuery);
     const playerOneNameElement = document.querySelector(playerOneNameQuery);
     const playerOneMarkElement = document.querySelector(playerOneMarkQuery);
+    const playerOneColorElement = document.querySelector(playerOneColorQuery);
     const playerTwoNameElement = document.querySelector(playerTwoNameQuery);
     const playerTwoMarkElement = document.querySelector(playerTwoMarkQuery);
+    const playerTwoColorElement = document.querySelector(playerTwoColorQuery);
 
     function setDisplayName(playerOneName, playerTwoName) {
         document.querySelector(playerOneNameDisplayQuery).innerText =
@@ -394,8 +410,10 @@ function createDisplayManager(
         e.preventDefault();
         const playerOneName = playerOneNameElement.value;
         const playerOneMark = playerOneMarkElement.value;
+        const playerOneColor = playerOneColorElement.value;
         const playerTwoName = playerTwoNameElement.value;
         const playerTwoMark = playerTwoMarkElement.value;
+        const playerTwoColor = playerTwoColorElement.value;
 
         if (playerOneName === playerTwoName) {
             alert("Player names can't be equal");
@@ -414,19 +432,31 @@ function createDisplayManager(
         gameManager.p2.name = playerTwoName;
         setDisplayName(playerOneName, playerTwoName);
 
+        const newPlayerOneColoredMark = {
+            mark: playerOneMark,
+            color: playerOneColor,
+        };
+        const newPlayerTwoColoredMark = {
+            mark: playerTwoMark,
+            color: playerTwoColor,
+        };
+
         if (
-            gameManager.p1 !== playerOneMark ||
-            gameManager.p2 !== playerTwoMark
+            gameManager.p1.coloredMark.mark !== newPlayerOneColoredMark.mark ||
+            gameManager.p2.coloredMark.mark !== newPlayerTwoColoredMark.mark ||
+            gameManager.p1.coloredMark.color !==
+                newPlayerOneColoredMark.color ||
+            gameManager.p2.coloredMark.color !== newPlayerTwoColoredMark.color
         ) {
-            displayBoard.changeMarks(
-                gameManager.p1.mark,
-                playerOneMark,
-                gameManager.p2.mark,
-                playerTwoMark,
+            displayBoard.changeColoredMarks(
+                gameManager.p1.coloredMark,
+                newPlayerOneColoredMark,
+                gameManager.p2.coloredMark,
+                newPlayerTwoColoredMark,
             );
             displayBoard.refreshDisplay();
-            gameManager.p1.mark = playerOneMark;
-            gameManager.p2.mark = playerTwoMark;
+            gameManager.p1.coloredMark = newPlayerOneColoredMark;
+            gameManager.p2.coloredMark = newPlayerTwoColoredMark;
         }
     });
 }

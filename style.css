@@ -76,6 +76,13 @@ body {
     padding: 2px;
 }
 
+#player-form input[type="color"] {
+    height: 20px;
+    width: 32px;
+    border: none;
+    vertical-align: middle;
+}
+
 #player-form button[type="submit"] {
     display: block;
     padding: 1px 16px;
