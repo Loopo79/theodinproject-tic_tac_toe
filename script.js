@@ -7,6 +7,8 @@ const Mark = Object.freeze({
     CIRCLE: "circle",
     FULL_CIRCLE: "full_circle",
     SQUARE: "square",
+    TRIANGLE: "triangle",
+    REVERSE_TRIANGLE: "reverse_triangle",
 });
 const GameState = Object.freeze({
     WON: "won",
@@ -233,6 +235,30 @@ function createSVG(coloredMark) {
             square.setAttribute("stroke", coloredMark.color);
             square.setAttribute("d", "M 15 15 L 85 15 L 85 85 L 15 85 L 15 15");
             svg.appendChild(square);
+            break;
+
+        case Mark.TRIANGLE:
+            const triangle = document.createElementNS(
+                "http://www.w3.org/2000/svg",
+                "path",
+            );
+            triangle.setAttribute("fill", "none");
+            triangle.setAttribute("stroke-width", "8");
+            triangle.setAttribute("stroke", coloredMark.color);
+            triangle.setAttribute("d", "M 50 15 L 85 85 L 15 85 Z");
+            svg.appendChild(triangle);
+            break;
+
+        case Mark.REVERSE_TRIANGLE:
+            const reverse_triangle = document.createElementNS(
+                "http://www.w3.org/2000/svg",
+                "path",
+            );
+            reverse_triangle.setAttribute("fill", "none");
+            reverse_triangle.setAttribute("stroke-width", "8");
+            reverse_triangle.setAttribute("stroke", coloredMark.color);
+            reverse_triangle.setAttribute("d", "M 15 15 L 85 15 L 50 85 Z");
+            svg.appendChild(reverse_triangle);
             break;
     }
     return svg;
