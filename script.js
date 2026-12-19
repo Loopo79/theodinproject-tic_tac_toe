@@ -23,6 +23,12 @@ const GameState = Object.freeze({
 
     const gameManager = createGameManager(p1, p2);
 
+    const modalManager = createModalManager(
+        "#winner-display-modal",
+        "#winner-message-display",
+        "#winner-name-display",
+    );
+
     const formManager = createFormManager(
         "#player-form",
         "#player-one-name",
@@ -39,9 +45,7 @@ const GameState = Object.freeze({
         "#player-two-display",
         "#display-board .mark-button",
         "#clear-button",
-        "#winner-display-modal",
-        "#winner-message-display",
-        "#winner-name-display",
+        modalManager,
         formManager,
     );
 
@@ -439,31 +443,18 @@ function createFormManager(
     return { initListeners, setOnValidSubmit };
 }
 
-function createDisplayManager(
-    gameManager,
-    playerOneNameDisplayQuery,
-    playerTwoNameDisplayQuery,
-    markButtonsQuery,
-    clearButtonQuery,
+function createModalManager(
     winnerModalQuery,
     winnerMessageDisplayQuery,
     winnerNameDisplayQuery,
-    formManager,
 ) {
-    const displayBoard = createDisplayBoard(markButtonsQuery, clearButtonQuery);
-
     const winnerModal = document.querySelector(winnerModalQuery);
     const winnerMessageDisplay = document.querySelector(
         winnerMessageDisplayQuery,
     );
     const winnerNameDisplay = document.querySelector(winnerNameDisplayQuery);
 
-    function onMarkButtonClick(r, c) {
-        const { gameState, currentPlayer } = gameManager.playRound(r, c);
-        console.log(gameState);
-
-        if (gameState === GameState.FAILED) return;
-
+    function display(currentPlayer, gameState) {
         const messages = {
             [GameState.WON]: {
                 message: "Congrats! The winner is",
@@ -475,12 +466,35 @@ function createDisplayManager(
             },
         };
 
+        winnerMessageDisplay.innerText = messages[gameState].message;
+        winnerNameDisplay.innerText = messages[gameState].name;
+        winnerModal.showModal();
+    }
+
+    return { display };
+}
+
+function createDisplayManager(
+    gameManager,
+    playerOneNameDisplayQuery,
+    playerTwoNameDisplayQuery,
+    markButtonsQuery,
+    clearButtonQuery,
+    modalManager,
+    formManager,
+) {
+    const displayBoard = createDisplayBoard(markButtonsQuery, clearButtonQuery);
+
+    function onMarkButtonClick(r, c) {
+        const { gameState, currentPlayer } = gameManager.playRound(r, c);
+        console.log(gameState);
+
+        if (gameState === GameState.FAILED) return;
+
         if (gameState === GameState.WON || gameState === GameState.DRAW) {
-            winnerMessageDisplay.innerText = messages[gameState].message;
-            winnerNameDisplay.innerText = messages[gameState].name;
             displayBoard.setDisabled(true);
             displayBoard.focusOnClearButton();
-            winnerModal.showModal();
+            modalManager.display(currentPlayer, gameState);
         }
 
         displayBoard.place(r, c, currentPlayer.coloredMark);
