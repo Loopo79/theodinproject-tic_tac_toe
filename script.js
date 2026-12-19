@@ -23,6 +23,16 @@ const GameState = Object.freeze({
 
     const gameManager = createGameManager(p1, p2);
 
+    const formManager = createFormManager(
+        "#player-form",
+        "#player-one-name",
+        "#player-one-mark",
+        "#player-one-color",
+        "#player-two-name",
+        "#player-two-mark",
+        "#player-two-color",
+    );
+
     const displayManager = createDisplayManager(
         gameManager,
         "#player-one-display",
@@ -32,13 +42,7 @@ const GameState = Object.freeze({
         "#winner-display-modal",
         "#winner-message-display",
         "#winner-name-display",
-        "#player-form",
-        "#player-one-name",
-        "#player-one-mark",
-        "#player-one-color",
-        "#player-two-name",
-        "#player-two-mark",
-        "#player-two-color",
+        formManager,
     );
 
     return displayManager;
@@ -365,6 +369,76 @@ function createDisplayBoard(markButtonsQuery, clearButtonQuery) {
     };
 }
 
+function createFormManager(
+    formQuery,
+    playerOneNameQuery,
+    playerOneMarkQuery,
+    playerOneColorQuery,
+    playerTwoNameQuery,
+    playerTwoMarkQuery,
+    playerTwoColorQuery,
+) {
+    function onValidSubmit(newPlayerOne, newPlayerTwo) {
+        console.error(
+            "Error: onValidSubmit function not set. Called with: ",
+            newPlayerOne,
+            newPlayerTwo,
+        );
+    }
+
+    function setOnValidSubmit(func) {
+        onValidSubmit = func;
+    }
+
+    const formElement = document.querySelector(formQuery);
+    const playerOneNameElement = document.querySelector(playerOneNameQuery);
+    const playerOneMarkElement = document.querySelector(playerOneMarkQuery);
+    const playerOneColorElement = document.querySelector(playerOneColorQuery);
+    const playerTwoNameElement = document.querySelector(playerTwoNameQuery);
+    const playerTwoMarkElement = document.querySelector(playerTwoMarkQuery);
+    const playerTwoColorElement = document.querySelector(playerTwoColorQuery);
+
+    function initListeners(onMarkButtonClick, onClearButtonClick) {
+        formElement.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const playerOneName = playerOneNameElement.value;
+            const playerOneMark = playerOneMarkElement.value;
+            const playerOneColor = playerOneColorElement.value;
+            const playerTwoName = playerTwoNameElement.value;
+            const playerTwoMark = playerTwoMarkElement.value;
+            const playerTwoColor = playerTwoColorElement.value;
+
+            if (playerOneName === playerTwoName) {
+                alert("Player names can't be equal");
+                return;
+            }
+            if (playerOneMark === playerTwoMark) {
+                alert("Player marks can't be equal");
+                return;
+            }
+            if (!isValidMark(playerOneMark) || !isValidMark(playerTwoMark)) {
+                alert("Error: Invalid mark received!");
+                return;
+            }
+
+            const newPlayerOne = createPlayer(
+                playerOneName,
+                playerOneMark,
+                playerOneColor,
+            );
+            const newPlayerTwo = createPlayer(
+                playerTwoName,
+                playerTwoMark,
+                playerTwoColor,
+            );
+
+            onValidSubmit(newPlayerOne, newPlayerTwo);
+        });
+    }
+
+    return { initListeners, setOnValidSubmit };
+}
+
 function createDisplayManager(
     gameManager,
     playerOneNameDisplayQuery,
@@ -374,13 +448,7 @@ function createDisplayManager(
     winnerModalQuery,
     winnerMessageDisplayQuery,
     winnerNameDisplayQuery,
-    formQuery,
-    playerOneNameQuery,
-    playerOneMarkQuery,
-    playerOneColorQuery,
-    playerTwoNameQuery,
-    playerTwoMarkQuery,
-    playerTwoColorQuery,
+    formManager,
 ) {
     const displayBoard = createDisplayBoard(markButtonsQuery, clearButtonQuery);
 
@@ -427,63 +495,21 @@ function createDisplayManager(
     }
 
     displayBoard.initListeners(onMarkButtonClick, onClearButtonClick);
+    formManager.initListeners();
 
-    const formElement = document.querySelector(formQuery);
-    const playerOneNameElement = document.querySelector(playerOneNameQuery);
-    const playerOneMarkElement = document.querySelector(playerOneMarkQuery);
-    const playerOneColorElement = document.querySelector(playerOneColorQuery);
-    const playerTwoNameElement = document.querySelector(playerTwoNameQuery);
-    const playerTwoMarkElement = document.querySelector(playerTwoMarkQuery);
-    const playerTwoColorElement = document.querySelector(playerTwoColorQuery);
-
-    function setDisplayName(playerOneName, playerTwoName) {
+    formManager.setOnValidSubmit((p1, p2) => {
+        gameManager.p1.name = p1.name;
+        gameManager.p2.name = p2.name;
         document.querySelector(playerOneNameDisplayQuery).innerText =
             playerOneName;
         document.querySelector(playerTwoNameDisplayQuery).innerText =
             playerTwoName;
-    }
-
-    formElement.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const playerOneName = playerOneNameElement.value;
-        const playerOneMark = playerOneMarkElement.value;
-        const playerOneColor = playerOneColorElement.value;
-        const playerTwoName = playerTwoNameElement.value;
-        const playerTwoMark = playerTwoMarkElement.value;
-        const playerTwoColor = playerTwoColorElement.value;
-
-        if (playerOneName === playerTwoName) {
-            alert("Player names can't be equal");
-            return;
-        }
-        if (playerOneMark === playerTwoMark) {
-            alert("Player marks can't be equal");
-            return;
-        }
-        if (!isValidMark(playerOneMark) || !isValidMark(playerTwoMark)) {
-            alert("Error: Invalid mark received!");
-            return;
-        }
-
-        gameManager.p1.name = playerOneName;
-        gameManager.p2.name = playerTwoName;
-        setDisplayName(playerOneName, playerTwoName);
-
-        const newPlayerOneColoredMark = {
-            mark: playerOneMark,
-            color: playerOneColor,
-        };
-        const newPlayerTwoColoredMark = {
-            mark: playerTwoMark,
-            color: playerTwoColor,
-        };
 
         if (
-            gameManager.p1.coloredMark.mark !== newPlayerOneColoredMark.mark ||
-            gameManager.p2.coloredMark.mark !== newPlayerTwoColoredMark.mark ||
-            gameManager.p1.coloredMark.color !==
-                newPlayerOneColoredMark.color ||
-            gameManager.p2.coloredMark.color !== newPlayerTwoColoredMark.color
+            gameManager.p1.coloredMark.mark !== p1.coloredMark.mark ||
+            gameManager.p2.coloredMark.mark !== p2.coloredMark.mark ||
+            gameManager.p1.coloredMark.color !== p1.coloredMark.color ||
+            gameManager.p2.coloredMark.color !== p2.coloredMark.color
         ) {
             displayBoard.changeColoredMarks(
                 gameManager.p1.coloredMark,
