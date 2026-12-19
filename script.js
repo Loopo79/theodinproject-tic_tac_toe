@@ -23,6 +23,11 @@ const GameState = Object.freeze({
 
     const gameManager = createGameManager(p1, p2);
 
+    const nameDisplayManager = createNameDisplayManager(
+        "#player-one-display",
+        "#player-two-display",
+    );
+
     const displayBoard = createDisplayBoard(
         "#display-board .mark-button",
         "#clear-button",
@@ -46,8 +51,7 @@ const GameState = Object.freeze({
 
     const displayManager = createDisplayManager(
         gameManager,
-        "#player-one-display",
-        "#player-two-display",
+        nameDisplayManager,
         displayBoard,
         modalManager,
         formManager,
@@ -163,6 +167,25 @@ function createGameManager(p1, p2) {
     }
 
     return { playRound, clear, p1, p2 };
+}
+
+function createNameDisplayManager(
+    playerOneNameDisplayQuery,
+    playerTwoNameDisplayQuery,
+) {
+    const playerOneNameDisplayElement = document.querySelector(
+        playerOneNameDisplayQuery,
+    );
+    const playerTwoNameDisplayElement = document.querySelector(
+        playerTwoNameDisplayQuery,
+    );
+
+    function setNames(playerOneName, playerTwoName) {
+        playerOneNameDisplayElement.innerText = playerOneName;
+        playerTwoNameDisplayElement.innerText = playerTwoName;
+    }
+
+    return { setNames };
 }
 
 function createSVG(coloredMark) {
@@ -480,8 +503,7 @@ function createModalManager(
 
 function createDisplayManager(
     gameManager,
-    playerOneNameDisplayQuery,
-    playerTwoNameDisplayQuery,
+    nameDisplayManager,
     displayBoard,
     modalManager,
     formManager,
@@ -515,9 +537,7 @@ function createDisplayManager(
     formManager.setOnValidSubmit((p1, p2) => {
         gameManager.p1.name = p1.name;
         gameManager.p2.name = p2.name;
-        document.querySelector(playerOneNameDisplayQuery).innerText = p1.name;
-        document.querySelector(playerTwoNameDisplayQuery).innerText = p2.name;
-
+        nameDisplayManager.setNames(p1.name, p2.name);
         if (
             gameManager.p1.coloredMark.mark !== p1.coloredMark.mark ||
             gameManager.p2.coloredMark.mark !== p2.coloredMark.mark ||
