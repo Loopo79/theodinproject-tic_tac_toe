@@ -398,7 +398,7 @@ function createFormManager(
     const playerTwoMarkElement = document.querySelector(playerTwoMarkQuery);
     const playerTwoColorElement = document.querySelector(playerTwoColorQuery);
 
-    function initListeners(onMarkButtonClick, onClearButtonClick) {
+    function initListeners() {
         formElement.addEventListener("submit", (e) => {
             e.preventDefault();
             const playerOneName = playerOneNameElement.value;
