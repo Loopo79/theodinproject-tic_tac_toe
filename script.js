@@ -393,19 +393,30 @@ function createDisplayManager(
     function onMarkButtonClick(r, c) {
         const { gameState, currentPlayer } = gameManager.playRound(r, c);
         console.log(gameState);
-        switch (gameState) {
-            case GameState.DRAW:
-            case GameState.WON:
-                winnerMessageDisplay.innerText = "Congrats! The winner is";
-                winnerNameDisplay.innerText = currentPlayer.name;
-                displayBoard.setDisabled(true);
-                displayBoard.focusOnClearButton();
-                winnerModal.showModal();
 
-            case GameState.CONTINUE:
-                displayBoard.place(r, c, currentPlayer.coloredMark);
-                displayBoard.refreshDisplay();
+        if (gameState === GameState.FAILED) return;
+
+        const messages = {
+            [GameState.WON]: {
+                message: "Congrats! The winner is",
+                name: currentPlayer.name,
+            },
+            [GameState.DRAW]: {
+                message: "It was a Draw...",
+                name: "No one won",
+            },
+        };
+
+        if (gameState === GameState.WON || gameState === GameState.DRAW) {
+            winnerMessageDisplay.innerText = messages[gameState].message;
+            winnerNameDisplay.innerText = messages[gameState].name;
+            displayBoard.setDisabled(true);
+            displayBoard.focusOnClearButton();
+            winnerModal.showModal();
         }
+
+        displayBoard.place(r, c, currentPlayer.coloredMark);
+        displayBoard.refreshDisplay();
     }
 
     function onClearButtonClick() {
