@@ -500,10 +500,8 @@ function createDisplayManager(
     formManager.setOnValidSubmit((p1, p2) => {
         gameManager.p1.name = p1.name;
         gameManager.p2.name = p2.name;
-        document.querySelector(playerOneNameDisplayQuery).innerText =
-            playerOneName;
-        document.querySelector(playerTwoNameDisplayQuery).innerText =
-            playerTwoName;
+        document.querySelector(playerOneNameDisplayQuery).innerText = p1.name;
+        document.querySelector(playerTwoNameDisplayQuery).innerText = p2.name;
 
         if (
             gameManager.p1.coloredMark.mark !== p1.coloredMark.mark ||
@@ -513,13 +511,13 @@ function createDisplayManager(
         ) {
             displayBoard.changeColoredMarks(
                 gameManager.p1.coloredMark,
-                newPlayerOneColoredMark,
+                p1.coloredMark,
                 gameManager.p2.coloredMark,
-                newPlayerTwoColoredMark,
+                p2.coloredMark,
             );
             displayBoard.refreshDisplay();
-            gameManager.p1.coloredMark = newPlayerOneColoredMark;
-            gameManager.p2.coloredMark = newPlayerTwoColoredMark;
+            gameManager.p1.coloredMark = p1.coloredMark;
+            gameManager.p2.coloredMark = p2.coloredMark;
         }
     });
 }
