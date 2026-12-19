@@ -23,6 +23,11 @@ const GameState = Object.freeze({
 
     const gameManager = createGameManager(p1, p2);
 
+    const displayBoard = createDisplayBoard(
+        "#display-board .mark-button",
+        "#clear-button",
+    );
+
     const modalManager = createModalManager(
         "#winner-display-modal",
         "#winner-message-display",
@@ -43,8 +48,7 @@ const GameState = Object.freeze({
         gameManager,
         "#player-one-display",
         "#player-two-display",
-        "#display-board .mark-button",
-        "#clear-button",
+        displayBoard,
         modalManager,
         formManager,
     );
@@ -478,13 +482,10 @@ function createDisplayManager(
     gameManager,
     playerOneNameDisplayQuery,
     playerTwoNameDisplayQuery,
-    markButtonsQuery,
-    clearButtonQuery,
+    displayBoard,
     modalManager,
     formManager,
 ) {
-    const displayBoard = createDisplayBoard(markButtonsQuery, clearButtonQuery);
-
     function onMarkButtonClick(r, c) {
         const { gameState, currentPlayer } = gameManager.playRound(r, c);
         console.log(gameState);
