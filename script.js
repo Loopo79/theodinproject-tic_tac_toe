@@ -400,6 +400,37 @@ function createDisplayBoard(markButtonsQuery, clearButtonQuery) {
     };
 }
 
+function createModalManager(
+    winnerModalQuery,
+    winnerMessageDisplayQuery,
+    winnerNameDisplayQuery,
+) {
+    const winnerModal = document.querySelector(winnerModalQuery);
+    const winnerMessageDisplay = document.querySelector(
+        winnerMessageDisplayQuery,
+    );
+    const winnerNameDisplay = document.querySelector(winnerNameDisplayQuery);
+
+    function display(currentPlayer, gameState) {
+        const messages = {
+            [GameState.WON]: {
+                message: "Congrats! The winner is",
+                name: currentPlayer.name,
+            },
+            [GameState.DRAW]: {
+                message: "It was a Draw...",
+                name: "No one won",
+            },
+        };
+
+        winnerMessageDisplay.innerText = messages[gameState].message;
+        winnerNameDisplay.innerText = messages[gameState].name;
+        winnerModal.showModal();
+    }
+
+    return { display };
+}
+
 function createFormManager(
     formQuery,
     playerOneNameQuery,
@@ -468,37 +499,6 @@ function createFormManager(
     }
 
     return { initListeners, setOnValidSubmit };
-}
-
-function createModalManager(
-    winnerModalQuery,
-    winnerMessageDisplayQuery,
-    winnerNameDisplayQuery,
-) {
-    const winnerModal = document.querySelector(winnerModalQuery);
-    const winnerMessageDisplay = document.querySelector(
-        winnerMessageDisplayQuery,
-    );
-    const winnerNameDisplay = document.querySelector(winnerNameDisplayQuery);
-
-    function display(currentPlayer, gameState) {
-        const messages = {
-            [GameState.WON]: {
-                message: "Congrats! The winner is",
-                name: currentPlayer.name,
-            },
-            [GameState.DRAW]: {
-                message: "It was a Draw...",
-                name: "No one won",
-            },
-        };
-
-        winnerMessageDisplay.innerText = messages[gameState].message;
-        winnerNameDisplay.innerText = messages[gameState].name;
-        winnerModal.showModal();
-    }
-
-    return { display };
 }
 
 function createDisplayManager(
